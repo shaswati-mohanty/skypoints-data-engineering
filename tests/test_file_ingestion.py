@@ -191,3 +191,4 @@ def test_reject_rate_circuit_breaker_skips_executable_sql(tmp_path: Path, monkey
     assert manifest["reject_rate"] == 0.5
     assert (output / "rejects_20261120.csv").exists()
     assert not (output / "snowflake_load_20261120.sql").exists()
+

@@ -97,3 +97,4 @@ def test_snowflake_transform_has_idempotent_merge_and_country_sync():
     assert "DELETE FROM SKYPOINTS.MEMBER_USA" in sql
     assert "DELETE FROM SKYPOINTS.MEMBER_INDIA" in sql
     assert "INSERT INTO SKYPOINTS.DQ_REJECT" in sql
+

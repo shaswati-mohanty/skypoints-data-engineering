@@ -621,3 +621,4 @@ def generate_snowflake_load_sql(result: IngestionResult, output_file: Path, data
         ) + ") ORDER BY target_name;"
     )
     output_file.write_text("\n\n".join(statements) + "\n", encoding="utf-8")
+

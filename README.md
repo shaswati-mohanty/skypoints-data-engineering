@@ -6,7 +6,7 @@ Reference implementation for validated member-profile and partner-redemption ing
 
 - The Python suite passed 22 tests on Python 3.11.9 on 2026-11-20.
 - The sample CSV batch was run in Snowflake on 2026-11-20: 9 rows read, 8 accepted, and 1 rejected. The rejected Australian row had an invalid enrollment date (`2021-13-13`).
-- The SQL and Python redemption-flattening paths are implemented, but a partner JSON feed has not been run through the Snowflake flow.
+- The SQL and Python redemption-flattening paths are implemented. Snowflake execution of the partner JSON feed remains a verification step.
 - The generated row-literal load script is for assessment-sized samples. Billion-row production ingestion remains an architecture direction, not a deployed or scale-tested implementation.
 
 ## Architecture
@@ -60,4 +60,5 @@ The country-file SQL generator accepts either a country-coded CSV or the assessm
 For country moves, `MEMBER_FILE_CURRENT_OWNER` records the last known country. Before applying the current batch, the SQL records IDs already present in more than one country table and IDs repeated across countries in the batch in `MEMBER_FILE_ID_CONFLICT`. Those IDs are held for manual resolution. For unambiguous IDs, the SQL updates ownership, merges into the new country table, and deletes the old-country row in the same transaction. This assumes a serialized writer; Snowflake does not enforce the declared primary keys as uniqueness constraints. Do not run two country-loader batches concurrently against the same members without an external single-writer lock or a stream/task orchestration policy.
 
 The generated script uses `QUALIFY ROW_NUMBER()` to select one source row per member and `CLUSTER BY` on batch/country/member keys for pruning. Clustering is a maintenance/pruning aid, not a partition or a substitute for warehouse sizing. The local generator embeds row literals for review-scale assessment files; do not use that SQL shape for billion-row ingestion. At production scale, stage compressed files in cloud storage, use Snowflake `COPY INTO` into append-only landing, transform with set-based SQL, and tune warehouse size, file sizing, concurrency, and clustering from query profiles. Configure an orchestration gate that stops promotion when the rejected-row rate exceeds the CLI's `--max-reject-rate` (default 20%); the CLI records a circuit-breaker status and does not emit a load script when the threshold is exceeded.
+
 

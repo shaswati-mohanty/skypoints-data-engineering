@@ -209,3 +209,4 @@ def process_files(member_path: Path, redemption_path: Path, as_of: str) -> Resul
         })
         return result
     return run_pipeline(rows, payload, as_of)
+
